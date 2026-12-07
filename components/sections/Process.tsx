@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { steps, whatsappLink } from "@/lib/site";
 
@@ -21,7 +21,7 @@ export default function Process() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add("(min-width: 1024px) and (pointer: fine) and (prefers-reduced-motion: no-preference)", () => {
         const half = 180 / N;
         gsap.fromTo(wheel.current, { rotation: -half, svgOrigin: "250 250" }, {
           rotation: -360 + half,
@@ -42,8 +42,27 @@ export default function Process() {
     { scope: root },
   );
 
+  // Phones: no pinning. While the wheel is on screen it turns itself one step every 2.6s.
+  const auto = useRef(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1023px), (pointer: coarse)");
+    if (!mq.matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !root.current) return;
+    auto.current = true;
+    let id: ReturnType<typeof setInterval> | undefined;
+    const io = new IntersectionObserver(([e]) => {
+      clearInterval(id);
+      if (e.isIntersecting) id = setInterval(() => setActive((a) => (a + 1) % N), 2600);
+    }, { threshold: 0.4 });
+    io.observe(root.current);
+    return () => (io.disconnect(), clearInterval(id));
+  }, []);
+  useEffect(() => {
+    if (!auto.current || !wheel.current) return;
+    gsap.to(wheel.current, { rotation: -(active + 0.5) * (360 / N), svgOrigin: "250 250", duration: 0.9, ease: "back.out(1.4)" });
+  }, [active]);
+
   return (
-    <section ref={root} id="process" className="flex min-h-[100svh] items-center bg-white py-24">
+    <section ref={root} id="process" className="flex items-center bg-white py-24 lg:min-h-[100svh]">
       <div className="wrap grid items-center gap-12 lg:grid-cols-2">
         <div>
           <div className="gold-bar mb-8" />

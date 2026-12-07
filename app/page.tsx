@@ -12,6 +12,7 @@ import Contact from "@/components/sections/Contact";
 import Footer from "@/components/sections/Footer";
 import MotionRoot from "@/components/ui/MotionRoot";
 import Cursor from "@/components/ui/Cursor";
+import RouteDivider from "@/components/two/RouteDivider";
 import { indiaMap, marketMap, dottedWorld } from "@/lib/geo";
 
 export default function Page() {
@@ -34,10 +35,12 @@ export default function Page() {
         <Hero />
         <TrustStrip />
         <About india={indiaMap()} />
+        <RouteDivider />
         <Divisions />
         <Catalogue />
         <Services />
         <Process />
+        <RouteDivider />
         <Markets map={marketMap()} />
         <Enquiry />
         <Contact world={dottedWorld()} />

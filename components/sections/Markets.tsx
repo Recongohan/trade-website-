@@ -2,11 +2,13 @@
 import { useRef, useState } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import type { MarketMap } from "@/lib/geo";
+import { useMotionOK } from "@/lib/useMobile";
 
 // Accurate flat map (Mercator, Natural Earth data). Labelled "target markets": no offices are implied.
 export default function Markets({ map }: { map: MarketMap }) {
   const root = useRef<HTMLElement>(null);
   const [hover, setHover] = useState<string | null>(null);
+  const moving = useMotionOK();
   const cur = map.targets.find((t) => t.id === hover) ?? null;
 
   useGSAP(
@@ -42,7 +44,7 @@ export default function Markets({ map }: { map: MarketMap }) {
         </div>
 
         <div className="mt-14 grid gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]">
-          <div className="mapbox relative">
+          <div className="mapbox relative -mx-5 sm:mx-0">
             <svg viewBox={`0 0 ${map.width} ${map.height}`} className="w-full" role="img" aria-label="Map of target markets from Goa to the Gulf, Indian Ocean and South-East Asia">
               <path d={map.land} fill="#13295E" stroke="#0B1B3F" strokeWidth="0.6" />
               <path d={map.india} fill="#1C3775" />
@@ -52,6 +54,14 @@ export default function Markets({ map }: { map: MarketMap }) {
               {map.targets.map((t) => (
                 <path key={t.id} className="arc" d={t.arc} fill="none" stroke={hover && hover !== t.id ? "#8a7640" : "#E8CF8A"} strokeWidth={hover === t.id ? 3 : 1.8} />
               ))}
+              {moving &&
+                map.targets.map((t, i) => (
+                  <g key={t.id} aria-hidden>
+                    <rect x="-7" y="-4" width="14" height="8" rx="1.5" fill="#E8CF8A" stroke="#0B1B3F" strokeWidth="1.2">
+                      <animateMotion dur={`${5 + (i % 3)}s`} begin={`${2.5 + i * 0.6}s`} repeatCount="indefinite" rotate="auto" path={t.arc} />
+                    </rect>
+                  </g>
+                ))}
               {map.targets.map((t) => (
                 <g
                   key={t.id}
@@ -65,9 +75,9 @@ export default function Markets({ map }: { map: MarketMap }) {
                   onBlur={() => setHover(null)}
                   onClick={() => setHover(hover === t.id ? null : t.id)}
                 >
-                  <circle cx={t.at[0]} cy={t.at[1]} r="22" fill="transparent" />
-                  <circle cx={t.at[0]} cy={t.at[1]} r="7" fill="#C9A54C" stroke="#0B1B3F" strokeWidth="2" />
-                  <text x={t.at[0] + (t.at[0] > 850 ? -12 : 12)} y={t.at[1] - 10} textAnchor={t.at[0] > 850 ? "end" : "start"} fill="#fff" fontSize="17" fontWeight="600">
+                  <circle cx={t.at[0]} cy={t.at[1]} r="30" fill="transparent" />
+                  <circle cx={t.at[0]} cy={t.at[1]} r="7" className="max-sm:[r:12px]" fill="#C9A54C" stroke="#0B1B3F" strokeWidth="2" />
+                  <text x={t.at[0] + (t.at[0] > 850 ? -12 : 12)} y={t.at[1] - 10} textAnchor={t.at[0] > 850 ? "end" : "start"} fill="#fff" fontSize="17" fontWeight="600" className="max-sm:text-[36px]">
                     {t.name}
                   </text>
                 </g>
@@ -77,7 +87,7 @@ export default function Markets({ map }: { map: MarketMap }) {
                   <animate attributeName="r" values="10;22;10" dur="2.4s" repeatCount="indefinite" />
                 </circle>
                 <circle cx={map.goa[0]} cy={map.goa[1]} r="8" fill="#E8CF8A" />
-                <text x={map.goa[0] - 14} y={map.goa[1] + 6} textAnchor="end" fill="#E8CF8A" fontSize="19" fontWeight="700">
+                <text x={map.goa[0] - 14} y={map.goa[1] + 6} textAnchor="end" fill="#E8CF8A" fontSize="19" fontWeight="700" className="max-sm:text-[38px]">
                   Goa
                 </text>
               </g>

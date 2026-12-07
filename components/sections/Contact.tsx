@@ -11,6 +11,8 @@ import { site, whatsappLink } from "@/lib/site";
 import FloatingInput from "@/components/ui/FloatingInput";
 import MagneticButton from "@/components/ui/MagneticButton";
 import { WhatsAppIcon } from "./Hero";
+import { useMobile } from "@/lib/useMobile";
+import ContainerFill2D from "@/components/two/ContainerFill2D";
 
 const FormContainer = dynamic(() => import("@/components/three/FormContainer"), { ssr: false });
 
@@ -59,6 +61,7 @@ export default function Contact({ world }: { world: World }) {
   const [error, setError] = useState<string | null>(null);
   const { register, handleSubmit, watch, reset, formState } = useForm<MessageInput>({ resolver: zodResolver(messageSchema), mode: "onBlur" });
   const e = formState.errors;
+  const mobile = useMobile();
   const v = watch();
   progress.current = [v.name, v.email, v.message, v.privacy].filter(Boolean).length / 4;
 
@@ -147,9 +150,15 @@ export default function Contact({ world }: { world: World }) {
         </div>
 
         <div className="relative" data-reveal>
-          <div className="pointer-events-none absolute -right-4 -top-20 z-10 h-36 w-48 md:-right-10 md:-top-24 md:h-44 md:w-60" aria-hidden>
-            <FormContainer progress={progress} />
-          </div>
+          {mobile === false ? (
+            <div className="pointer-events-none absolute -right-10 -top-24 z-10 h-44 w-60" aria-hidden>
+              <FormContainer progress={progress} />
+            </div>
+          ) : (
+            <div className="mx-auto mb-4 h-28 w-full max-w-xs">
+              <ContainerFill2D filled={Math.round(progress.current * 4)} />
+            </div>
+          )}
           <svg ref={plane} viewBox="0 0 48 48" className="pointer-events-none absolute left-1/2 top-1/2 z-20 h-16 w-16 -translate-x-1/2 -translate-y-1/2 opacity-0" aria-hidden>
             <path d="M4 22 44 6 34 42 24 30Z" fill="#fff" />
             <path d="M24 30 44 6 18 27Z" fill="#E8CF8A" />

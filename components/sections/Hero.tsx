@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { ScrollTrigger } from "@/lib/gsap";
 import { scrollToId } from "@/lib/lenis";
 import { modes, whatsappLink, type Mode } from "@/lib/site";
+import { useMobile } from "@/lib/useMobile";
+import HeroScene2D from "@/components/two/HeroScene2D";
 
 const TradeScene = dynamic(() => import("@/components/three/TradeScene"), { ssr: false, loading: () => <Skeleton /> });
 
@@ -20,16 +22,12 @@ export default function Hero() {
   const tilt = useRef({ x: 0, y: 0 });
   const [ready, setReady] = useState(false);
   const [calm, setCalm] = useState(false);
-  const [mobile, setMobile] = useState(false);
+  const mobile = useMobile();
   const [active, setActive] = useState(true);
   const [selected, setSelected] = useState<Mode | null>(null);
-  const [gyro, setGyro] = useState<"off" | "ask" | "on">("off");
 
   useEffect(() => {
     setCalm(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    const mob = window.matchMedia("(max-width: 767px), (pointer: coarse)").matches;
-    setMobile(mob);
-    if (mob && "DeviceOrientationEvent" in window) setGyro("ask");
     // Lazy-load the canvas after first paint (spec §3 performance rules).
     const ric = window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 200));
     ric(() => setReady(true));
@@ -64,21 +62,11 @@ export default function Hero() {
     };
   }, [calm]);
 
-  const enableGyro = async () => {
-    const D = DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> };
-    if (D.requestPermission && (await D.requestPermission().catch(() => "denied")) !== "granted") return setGyro("off");
-    window.addEventListener("deviceorientation", (e) => {
-      tilt.current.x = Math.max(-1, Math.min(1, (e.gamma ?? 0) / 30));
-      tilt.current.y = Math.max(-1, Math.min(1, ((e.beta ?? 45) - 45) / 30));
-    });
-    setGyro("on");
-  };
-
   const panel = selected ? modes[selected] : null;
 
   return (
     <section ref={section} id="top" className="relative overflow-hidden bg-navy-900 text-white lg:min-h-[100svh]">
-      <div className="wrap pointer-events-none relative z-10 flex items-center pb-10 pt-28 lg:min-h-[100svh] lg:pb-16 lg:pt-24">
+      <div className="wrap pointer-events-none relative z-10 flex items-center pb-6 pt-24 lg:min-h-[100svh] lg:pb-16 lg:pt-24">
         <div className="pointer-events-auto max-w-[min(36rem,40vw)] max-lg:max-w-xl" data-reveal-group>
           <h1 className="text-[clamp(2.5rem,4.6vw,4.4rem)] font-bold" data-reveal>
             Reliable global trade from India to the world.
@@ -104,11 +92,16 @@ export default function Hero() {
         </div>
       </div>
 
-      <div className="relative h-[62svh] min-h-[380px] lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[62%]">
-          <div ref={stage} className="absolute inset-0">
-            {ready ? (
+      <div className={mobile ? "relative pb-20" : "relative h-[62svh] min-h-[380px] lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[62%]"}>
+          <div ref={stage} className={mobile ? "relative aspect-[4/3] w-full" : "absolute inset-0"}>
+            {mobile === null ? (
+              <Skeleton />
+            ) : mobile ? (
+              // Phones and tablets: 2D SVG scene, no three.js download.
+              <HeroScene2D selected={selected} onSelect={(m) => setSelected(selected === m ? null : m)} />
+            ) : ready ? (
               // Reduced motion: the same scene rendered once on demand, with nothing moving.
-              <TradeScene mobile={mobile} active={active && !calm} selected={selected} onSelect={setSelected} scroll={scroll} tilt={tilt} />
+              <TradeScene mobile={false} active={active && !calm} selected={selected} onSelect={setSelected} scroll={scroll} tilt={tilt} />
             ) : (
               <Skeleton />
             )}
@@ -126,22 +119,28 @@ export default function Hero() {
                 {modes[m].title}
               </button>
             ))}
-            {gyro === "ask" && !calm && (
-              <button onClick={enableGyro} className="min-h-11 rounded-full bg-white/10 px-4 text-sm text-white">
-                Tilt with your phone
-              </button>
-            )}
           </div>
-          {!calm && (
+          {!calm && !mobile && (
             <p className="absolute right-4 top-4 z-10 hidden rounded-full bg-navy-800/80 px-3 py-1.5 text-[13px] text-white/80 lg:right-8 lg:top-24 lg:block">
-              {mobile ? "Tap a carton to load the ship" : "Drag a carton onto the truck or ship · Illustrative 3D"}
+              Drag a carton onto the truck or ship · Illustrative 3D
             </p>
           )}
 
-          {/* Service side panel */}
+          {mobile && (
+            <div
+              aria-hidden
+              onClick={() => setSelected(null)}
+              className={`fixed inset-0 z-[55] bg-navy-900/60 transition-opacity duration-300 ${panel ? "opacity-100" : "pointer-events-none opacity-0"}`}
+            />
+          )}
+          {/* Service panel: side panel on desktop, bottom sheet on phones */}
           <aside
             aria-live="polite"
-            className={`absolute right-0 top-0 z-20 h-full w-full max-w-sm bg-white p-8 text-ink transition-transform duration-500 ease-out-3 lg:top-20 lg:h-auto lg:rounded-l-2xl ${panel ? "visible translate-x-0" : "invisible translate-x-full"}`}
+            className={
+              mobile
+                ? `fixed inset-x-0 bottom-0 z-[56] max-h-[80svh] overflow-y-auto rounded-t-3xl bg-white p-7 pb-[max(28px,env(safe-area-inset-bottom))] text-ink transition-transform duration-500 ease-out-3 ${panel ? "visible translate-y-0" : "invisible translate-y-full"}`
+                : `absolute right-0 top-0 z-20 h-full w-full max-w-sm bg-white p-8 text-ink transition-transform duration-500 ease-out-3 lg:top-20 lg:h-auto lg:rounded-l-2xl ${panel ? "visible translate-x-0" : "invisible translate-x-full"}`
+            }
             aria-hidden={!panel}
           >
             {panel && (
@@ -149,6 +148,7 @@ export default function Hero() {
                 <button onClick={() => setSelected(null)} className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full hover:bg-mist" aria-label="Close service panel">
                   ✕
                 </button>
+                {mobile && <div className="mx-auto -mt-2 mb-5 h-1.5 w-10 rounded-full bg-line" aria-hidden />}
                 <div className="gold-bar" />
                 <h2 className="mt-5 text-3xl font-bold text-navy-900">{panel.title}</h2>
                 <p className="mt-1 font-semibold text-navy-700">{panel.route}</p>

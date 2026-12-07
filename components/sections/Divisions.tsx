@@ -3,6 +3,8 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { divisions } from "@/lib/site";
 import { gsap } from "@/lib/gsap";
+import { useMobile } from "@/lib/useMobile";
+import { DIVISION_ART } from "@/components/two/DivisionArt";
 
 const DivisionCanvas = dynamic(() => import("@/components/three/DivisionCanvas"), { ssr: false });
 const DivisionView = dynamic(() => import("@/components/three/DivisionCanvas").then((m) => m.DivisionView), { ssr: false });
@@ -39,6 +41,8 @@ export default function Divisions() {
   const section = useRef<HTMLElement>(null);
   const [show, setShow] = useState(false);
   const [calm, setCalm] = useState(false);
+  const mobile = useMobile();
+  const flat = mobile !== false || calm;
   useEffect(() => {
     setCalm(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     const io = new IntersectionObserver(([e]) => e.isIntersecting && setShow(true), { rootMargin: "300px" });
@@ -64,7 +68,10 @@ export default function Divisions() {
               <TiltCard>
                 <article className="flex h-full flex-col rounded-3xl bg-navy-900 p-7 text-white transition-colors hover:bg-navy-700">
                   <div className="relative -mx-2 aspect-square" aria-hidden>
-                    {show && !calm && <DivisionView model={d.model} />}
+                    {flat ? (() => {
+                      const Art = DIVISION_ART[d.model];
+                      return <Art />;
+                    })() : show && <DivisionView model={d.model} />}
                   </div>
                   <h3 className="mt-4 text-2xl font-bold">{d.name}</h3>
                   <p className="mt-3 text-white/80">{d.body}</p>
@@ -76,9 +83,9 @@ export default function Divisions() {
             </div>
           ))}
         </div>
-        <p className="mt-6 text-sm text-ink/70">3D models are illustrative.</p>
+        <p className="mt-6 text-sm text-ink/70">Models are illustrative.</p>
       </div>
-      {show && !calm && <DivisionCanvas eventSource={section} />}
+      {show && !flat && <DivisionCanvas eventSource={section} />}
     </section>
   );
 }

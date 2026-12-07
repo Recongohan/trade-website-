@@ -13,7 +13,7 @@ import Footer from "@/components/sections/Footer";
 import MotionRoot from "@/components/ui/MotionRoot";
 import Cursor from "@/components/ui/Cursor";
 import RouteDivider from "@/components/two/RouteDivider";
-import { indiaMap, marketMap, dottedWorld } from "@/lib/geo";
+import { marketMap, dottedWorld } from "@/lib/geo";
 
 export default function Page() {
   return (
@@ -34,7 +34,7 @@ export default function Page() {
       <main id="main">
         <Hero />
         <TrustStrip />
-        <About india={indiaMap()} />
+        <About />
         <RouteDivider />
         <Divisions />
         <Catalogue />

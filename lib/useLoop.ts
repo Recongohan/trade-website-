@@ -1,20 +1,24 @@
 "use client";
 import { useRef } from "react";
-import { gsap, ScrollTrigger, useGSAP, reducedMotion } from "./gsap";
+import { gsap, useGSAP, reducedMotion } from "./gsap";
 
-// Builds a looping GSAP timeline that only plays while its element is on screen,
-// and never runs under prefers-reduced-motion (the SVG's resting state is the static frame).
+// Builds a looping GSAP timeline that plays only while its element is on screen,
+// and never runs under prefers-reduced-motion (the resting state is the static frame).
+// Visibility uses IntersectionObserver rather than ScrollTrigger: it needs no scroll
+// positions measured at mount, so late layout shifts (fonts, iOS toolbars) can't strand a loop.
 export function useLoop<T extends Element>(build: (tl: gsap.core.Timeline, q: (s: string) => Element[]) => void, deps: unknown[] = []) {
   const ref = useRef<T>(null);
   useGSAP(
     () => {
-      if (!ref.current || reducedMotion()) return;
-      const q = gsap.utils.selector(ref.current);
+      const el = ref.current;
+      if (!el || reducedMotion()) return;
+      const q = gsap.utils.selector(el);
       const tl = gsap.timeline({ paused: true });
       build(tl, q);
-      const st = ScrollTrigger.create({ trigger: ref.current, start: "top bottom", end: "bottom top", onToggle: (s) => (s.isActive ? tl.play() : tl.pause()) });
+      const io = new IntersectionObserver(([e]) => (e.isIntersecting ? tl.play() : tl.pause()), { rootMargin: "100px 0px" });
+      io.observe(el);
       return () => {
-        st.kill();
+        io.disconnect();
         tl.kill();
       };
     },

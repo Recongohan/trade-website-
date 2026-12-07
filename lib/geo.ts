@@ -36,10 +36,16 @@ export function marketMap(): MarketMap {
     geometry: { type: "MultiPoint", coordinates: [[46, 30], [112, -10]] },
   };
   const proj = geoMercator().fitExtent([[10, 10], [width - 10, height - 10]], box);
-  const path = geoPath(proj);
+  const path = geoPath(proj).digits(1);
   const byId = new Map(world.features.map((f) => [String(f.id), f]));
   const goa = proj([site.goa.lon, site.goa.lat]) as [number, number];
-  const land = world.features.map((f) => path(f) ?? "").join("");
+  const land = world.features
+    .filter((f) => {
+      const [[x0, y0], [x1, y1]] = path.bounds(f);
+      return x1 > 0 && x0 < width && y1 > 0 && y0 < height;
+    })
+    .map((f) => path(f) ?? "")
+    .join("");
   return {
     width,
     height,
@@ -60,7 +66,7 @@ export function marketMap(): MarketMap {
 export function indiaMap() {
   const india = fc(countries50).features.find((f) => String(f.id) === ISO.IND)!;
   const proj = geoMercator().fitExtent([[20, 20], [480, 540]], india);
-  return { path: geoPath(proj)(india) ?? "", goa: proj([site.goa.lon, site.goa.lat]) as [number, number], width: 500, height: 560 };
+  return { path: geoPath(proj).digits(1)(india) ?? "", goa: proj([site.goa.lon, site.goa.lat]) as [number, number], width: 500, height: 560 };
 }
 
 // A dotted world map (equirectangular), for the contact background.

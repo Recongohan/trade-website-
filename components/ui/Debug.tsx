@@ -11,7 +11,9 @@ export default function Debug() {
     let ticks = 0;
     const count = () => (raf++, requestAnimationFrame(count));
     requestAnimationFrame(count);
-    const onTick = () => ticks++;
+    const onTick = () => {
+      ticks++;
+    };
     gsap.ticker.add(onTick);
     const t0 = performance.now();
     const id = setInterval(() => {

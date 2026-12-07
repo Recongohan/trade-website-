@@ -106,11 +106,9 @@ export default function Hero() {
 
       <div className="relative h-[62svh] min-h-[380px] lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[62%]">
           <div ref={stage} className="absolute inset-0">
-            {calm ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src="/img/hero-static.png" alt="Illustrative port scene: ship, cranes, truck, train and cargo plane" className="h-full w-full object-cover" />
-            ) : ready ? (
-              <TradeScene mobile={mobile} active={active} selected={selected} onSelect={setSelected} scroll={scroll} tilt={tilt} />
+            {ready ? (
+              // Reduced motion: the same scene rendered once on demand, with nothing moving.
+              <TradeScene mobile={mobile} active={active && !calm} selected={selected} onSelect={setSelected} scroll={scroll} tilt={tilt} />
             ) : (
               <Skeleton />
             )}

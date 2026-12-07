@@ -12,7 +12,6 @@ import Contact from "@/components/sections/Contact";
 import Footer from "@/components/sections/Footer";
 import MotionRoot from "@/components/ui/MotionRoot";
 import Cursor from "@/components/ui/Cursor";
-import Debug from "@/components/ui/Debug";
 import RouteDivider from "@/components/two/RouteDivider";
 import { marketMap, dottedWorld } from "@/lib/geo";
 
@@ -49,7 +48,6 @@ export default function Page() {
       <Footer />
       <MotionRoot />
       <Cursor />
-      <Debug />
     </>
   );
 }

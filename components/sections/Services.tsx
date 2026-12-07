@@ -1,0 +1,61 @@
+"use client";
+import { useRef } from "react";
+import { gsap, useGSAP } from "@/lib/gsap";
+import { services } from "@/lib/site";
+
+// Pinned horizontal scroll; a gold route line draws itself as the panels pass (spec §4.6).
+export default function Services() {
+  const root = useRef<HTMLElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+        const el = track.current!;
+        const line = root.current!.querySelector<SVGPathElement>(".route")!;
+        const len = line.getTotalLength();
+        gsap.set(line, { strokeDasharray: len, strokeDashoffset: len });
+        const dist = () => el.scrollWidth - window.innerWidth;
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: root.current, start: "top top", end: () => `+=${dist()}`, pin: true, scrub: 0.6, invalidateOnRefresh: true },
+        });
+        tl.to(el, { x: () => -dist(), ease: "none" }, 0).to(line, { strokeDashoffset: 0, ease: "none" }, 0);
+        tl.to(".stop", { scale: 1, stagger: 0.25, ease: "back.out(3)", duration: 0.1 }, 0.02);
+      });
+      return () => mm.revert();
+    },
+    { scope: root },
+  );
+
+  return (
+    <section ref={root} id="services" className="relative overflow-hidden bg-navy-900 text-white">
+      <div ref={track} className="flex flex-col gap-16 py-28 lg:h-[100svh] lg:w-max lg:flex-row lg:items-center lg:gap-0 lg:py-0">
+        <div className="wrap shrink-0 lg:w-[46vw] lg:max-w-none lg:pl-[max(48px,calc((100vw-1320px)/2+48px))] lg:pr-16" data-reveal-group>
+          <div className="gold-bar mb-8" />
+          <h2 className="text-[clamp(2.3rem,4.4vw,3.8rem)] font-bold" data-reveal>
+            From the factory to your port.
+          </h2>
+          <p className="mt-6 max-w-md text-lg text-white/85" data-reveal>
+            Four services, one route. Use all of them, or only the part of the trade you need help with.
+          </p>
+        </div>
+        <div className="relative shrink-0">
+          <svg className="pointer-events-none absolute left-0 top-1/2 hidden h-24 w-full -translate-y-1/2 lg:block" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden>
+            <path className="route" d="M0 50 C 120 10, 200 90, 250 50 S 380 10, 500 50 S 630 90, 750 50 S 880 10, 1000 50" fill="none" stroke="#C9A54C" strokeWidth="3" vectorEffect="non-scaling-stroke" />
+          </svg>
+          <ol className="relative grid gap-12 px-[clamp(20px,4vw,48px)] lg:flex lg:w-[200vw] lg:gap-0 lg:px-0">
+            {services.map((s, i) => (
+              <li key={s.title} className="relative lg:w-1/4 lg:px-[4vw]">
+                <span className="stop mb-8 hidden h-5 w-5 scale-0 rounded-full border-4 border-gold bg-navy-900 lg:block" aria-hidden />
+                <h3 className="text-3xl font-bold lg:mt-40">
+                  <span className="text-gold-light">{["Find", "Coordinate", "Document", "Deliver"][i]}.</span> {s.title}
+                </h3>
+                <p className="mt-4 max-w-sm text-lg text-white/85">{s.body}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+  );
+}

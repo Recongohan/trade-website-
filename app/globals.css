@@ -1,0 +1,254 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy-900: #0b1b3f;
+  --color-navy-800: #102352;
+  --color-navy-700: #13295e;
+  --color-navy-600: #1c3775;
+  --color-gold: #c9a54c;
+  --color-gold-light: #e8cf8a;
+  --color-ink: #1a1f2e;
+  --color-mist: #f3f5f9;
+  --color-line: #dde2ec;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Sora Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --ease-out-3: cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+
+:root {
+  --gold-grad: linear-gradient(120deg, #c9a54c, #e8cf8a 55%, #c9a54c);
+  color-scheme: light;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+body {
+  @apply bg-white text-ink font-sans antialiased;
+  font-size: 17px;
+  line-height: 1.55;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3 {
+  @apply font-display text-balance;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+}
+
+::selection {
+  background: var(--color-gold-light);
+  color: var(--color-navy-900);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 4vw, 48px);
+}
+
+.section {
+  padding-block: clamp(88px, 12vw, 168px);
+}
+
+/* Gold is for small accents only (spec §2). */
+.gold-text {
+  color: var(--color-gold);
+}
+.gold-bar {
+  height: 3px;
+  width: 56px;
+  background: var(--gold-grad);
+  border-radius: 2px;
+}
+
+.btn {
+  @apply inline-flex items-center justify-center gap-2 font-semibold transition-colors;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-size: 15px;
+}
+.btn-primary {
+  @apply bg-navy-900 text-white hover:bg-navy-700;
+}
+.btn-light {
+  @apply bg-white text-navy-900 hover:bg-mist;
+}
+.btn-gold {
+  background: var(--color-gold);
+  color: var(--color-navy-900);
+}
+.btn-gold:hover {
+  background: var(--color-gold-light);
+}
+.btn:active {
+  transform: scale(0.97);
+}
+
+/* Entrance animation start state; only applied once JS has marked the page ready, so content never stays hidden. */
+.js-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+/* Marquee */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-track {
+  animation: marquee 40s linear infinite;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Floating input */
+.field {
+  position: relative;
+}
+.field input,
+.field textarea,
+.field select {
+  @apply w-full bg-transparent text-ink outline-none;
+  border: 0;
+  border-bottom: 1px solid var(--color-line);
+  padding: 22px 0 8px;
+  font-size: 16px;
+  border-radius: 0;
+}
+.field textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+.field label.float {
+  @apply absolute left-0 text-ink/60 pointer-events-none;
+  top: 22px;
+  font-size: 16px;
+  transform-origin: left top;
+  transition: transform 0.25s var(--ease-out-3), color 0.25s;
+}
+.field input:focus + label.float,
+.field input:not(:placeholder-shown) + label.float,
+.field textarea:focus + label.float,
+.field textarea:not(:placeholder-shown) + label.float {
+  transform: translateY(-20px) scale(0.8);
+  color: var(--color-navy-700);
+}
+.field .underline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--color-gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s var(--ease-out-3);
+}
+.field input:focus ~ .underline,
+.field textarea:focus ~ .underline {
+  transform: scaleX(1);
+}
+.field.has-error input,
+.field.has-error textarea {
+  border-bottom-color: #c2413a;
+}
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+.shake {
+  animation: shake 0.4s;
+}
+
+/* Custom cursor */
+.cursor-ring {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border: 1.5px solid var(--color-gold);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 100;
+  transition: width 0.2s, height 0.2s, margin 0.2s, background-color 0.2s;
+}
+.cursor-ring.is-hover {
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+  background: rgba(201, 165, 76, 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .js-ready [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pop {
+  0% { transform: translateY(8px) scale(0.6); opacity: 0; }
+  20% { transform: translateY(0) scale(1.1); opacity: 1; }
+  80% { transform: translateY(-14px) scale(1); opacity: 1; }
+  100% { transform: translateY(-24px) scale(1); opacity: 0; }
+}
+.loaded-pop { animation: pop 1.6s var(--ease-out-3) forwards; }
+
+/* Contact background: gold routes drift out of Goa and fade, on a loop */
+.drift-route {
+  stroke-dasharray: 8 10;
+  animation: drift 8s linear infinite;
+  opacity: 0;
+}
+@keyframes drift {
+  0% { stroke-dashoffset: 180; opacity: 0; }
+  15% { opacity: 0.9; }
+  85% { opacity: 0.9; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+.contact-bg {
+  animation: pan 60s ease-in-out infinite alternate;
+}
+@keyframes pan {
+  to { transform: scale(1.06) translateX(-1.5%); }
+}
+
+/* If the script never runs, the opening wipe still clears itself. */
+#wipe { animation: wipe-safety 0.4s 2.5s forwards; }
+@keyframes wipe-safety { to { opacity: 0; visibility: hidden; } }
